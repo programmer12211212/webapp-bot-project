@@ -1,52 +1,55 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-    <meta charset="UTF-8">
-    <title>Telegram Web App</title>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            color: white;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-        }
-
-        .card {
-            background: rgba(255, 255, 255, 0.15);
-            padding: 30px 40px;
-            border-radius: 16px;
-            font-size: 24px;
-            font-weight: bold;
-            backdrop-filter: blur(10px);
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Bot WebApp</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
+<header>
+    <h1>Bot Web App</h1>
+</header>
+<nav>
+    <button onclick="showSection('stars')">Stars</button>
+    <button onclick="showSection('premium')">Premium</button>
+    <button onclick="showSection('referral')">Referral</button>
+    <button onclick="showSection('tasks')">Vazifalar</button>
+    <button onclick="showSection('top')">Top Users</button>
+</nav>
 
-<div class="card" id="hello">
-    Salom 👋
-</div>
+<main>
+    <section id="stars" class="hidden">
+        <h2>Stars Sotib olish</h2>
+        <button onclick="buyStars(100)">100</button>
+        <button onclick="buyStars(150)">150</button>
+        <button onclick="buyStars(200)">200</button>
+        <input type="number" id="customStars" placeholder="Qiymat kiriting">
+        <button onclick="buyStarsCustom()">Tayyor</button>
+    </section>
 
-<script>
-    const tg = window.Telegram.WebApp;
-    tg.expand();
+    <section id="premium" class="hidden">
+        <h2>Premium Sotib olish</h2>
+        <button onclick="buyPremium(1)">1 kun</button>
+        <button onclick="buyPremium(7)">7 kun</button>
+    </section>
 
-    const user = tg.initDataUnsafe.user;
+    <section id="referral" class="hidden">
+        <h2>Referral</h2>
+        <p>Sizning referral linkingiz: <span id="refLink">https://t.me/YourBot?start=123</span></p>
+    </section>
 
-    if (user) {
-        document.getElementById("hello").innerText =
-            `Salom, ${user.username ?? user.first_name} 👋`;
-    } else {
-        document.getElementById("hello").innerText =
-            "Salom, mehmon 👋";
-    }
-</script>
+    <section id="tasks" class="hidden">
+        <h2>Vazifalar</h2>
+        <div id="tasksList"></div>
+    </section>
 
+    <section id="top" class="hidden">
+        <h2>Top Users</h2>
+        <ul id="topUsers"></ul>
+    </section>
+</main>
+
+<script src="app.js"></script>
 </body>
 </html>
