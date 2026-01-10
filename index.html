@@ -1,55 +1,294 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My Bot WebApp</title>
-<link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Premium Bot WebApp</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --bg-color: var(--tg-theme-bg-color, #fff);
+            --text-color: var(--tg-theme-text-color, #000);
+            --button-color: var(--tg-theme-button-color, #2481cc);
+            --button-text: var(--tg-theme-button-text-color, #fff);
+            --secondary-bg: var(--tg-theme-secondary-bg-color, #f0f0f0);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            padding-bottom: 70px; /* Tabbar joyi */
+        }
+
+        .container {
+            padding: 15px;
+            display: none; /* Sahifalarni yashirish */
+        }
+
+        .active-tab {
+            display: block;
+        }
+
+        .card {
+            background: var(--secondary-bg);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .price-tag {
+            font-weight: bold;
+            color: var(--button-color);
+            font-size: 1.2em;
+        }
+
+        .btn {
+            background: var(--button-color);
+            color: var(--button-text);
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            width: 100%;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+
+        /* Tab Bar */
+        .tab-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: var(--secondary-bg);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            border-top: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .tab-item {
+            text-align: center;
+            font-size: 10px;
+            color: var(--text-color);
+            cursor: pointer;
+            opacity: 0.7;
+        }
+
+        .tab-item.active {
+            opacity: 1;
+            color: var(--button-color);
+            font-weight: bold;
+        }
+        
+        .tab-icon {
+            font-size: 20px;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .loader {
+            text-align: center;
+            padding: 20px;
+        }
+    </style>
 </head>
 <body>
-<header>
-    <h1>Bot Web App</h1>
-</header>
-<nav>
-    <button onclick="showSection('stars')">Stars</button>
-    <button onclick="showSection('premium')">Premium</button>
-    <button onclick="showSection('referral')">Referral</button>
-    <button onclick="showSection('tasks')">Vazifalar</button>
-    <button onclick="showSection('top')">Top Users</button>
-</nav>
 
-<main>
-    <section id="stars" class="hidden">
-        <h2>Stars Sotib olish</h2>
-        <button onclick="buyStars(100)">100</button>
-        <button onclick="buyStars(150)">150</button>
-        <button onclick="buyStars(200)">200</button>
-        <input type="number" id="customStars" placeholder="Qiymat kiriting">
-        <button onclick="buyStarsCustom()">Tayyor</button>
-    </section>
+    <!-- PREMIUM PAGE -->
+    <div id="tab-premium" class="container active-tab">
+        <h2>⭐️ Telegram Premium</h2>
+        <div class="card">
+            <h3>1 Oy</h3>
+            <p class="price-tag">40,000 UZS</p>
+            <button class="btn" onclick="buyItem('premium', '1 oy', 40000)">Sotib olish</button>
+        </div>
+        <div class="card">
+            <h3>3 Oy</h3>
+            <p class="price-tag">115,000 UZS</p>
+            <button class="btn" onclick="buyItem('premium', '3 oy', 115000)">Sotib olish</button>
+        </div>
+    </div>
 
-    <section id="premium" class="hidden">
-        <h2>Premium Sotib olish</h2>
-        <button onclick="buyPremium(1)">1 kun</button>
-        <button onclick="buyPremium(7)">7 kun</button>
-    </section>
+    <!-- STARS PAGE -->
+    <div id="tab-stars" class="container">
+        <h2>🌟 Telegram Stars</h2>
+        <div class="card">
+            <h3>100 Stars</h3>
+            <p class="price-tag">15,000 UZS</p>
+            <button class="btn" onclick="buyItem('stars', '100 stars', 15000)">Sotib olish</button>
+        </div>
+    </div>
 
-    <section id="referral" class="hidden">
-        <h2>Referral</h2>
-        <p>Sizning referral linkingiz: <span id="refLink">https://t.me/YourBot?start=123</span></p>
-    </section>
+    <!-- EARN PAGE -->
+    <div id="tab-earn" class="container">
+        <h2>💸 Pul ishlash</h2>
+        <div class="card">
+            <p>Do'stlaringizni taklif qiling va har bir taklif uchun <b>1000 so'm</b> oling!</p>
+            <button class="btn" onclick="shareLink()">🔗 Do'stlarga ulashish</button>
+        </div>
+    </div>
 
-    <section id="tasks" class="hidden">
-        <h2>Vazifalar</h2>
-        <div id="tasksList"></div>
-    </section>
+    <!-- TOP PAGE -->
+    <div id="tab-top" class="container">
+        <h2>🏆 Top Foydalanuvchilar</h2>
+        <div id="top-list"></div>
+    </div>
 
-    <section id="top" class="hidden">
-        <h2>Top Users</h2>
-        <ul id="topUsers"></ul>
-    </section>
-</main>
+    <!-- PROFILE PAGE -->
+    <div id="tab-profile" class="container">
+        <h2>💰 Mening Hisobim</h2>
+        <div class="card">
+            <div class="stat-row"><span>ID:</span> <span id="profile-id">-</span></div>
+            <div class="stat-row"><span>Balans:</span> <span class="price-tag" id="profile-balance">0</span> UZS</div>
+            <div class="stat-row"><span>Takliflar:</span> <span id="profile-invited">0</span> ta</div>
+        </div>
+        <h3>Admin Panel</h3>
+        <div id="admin-panel-link" style="display:none">
+            <button class="btn" style="background-color: #e74c3c;" onclick="switchTab('admin')">⚙️ Admin Panelga o'tish</button>
+        </div>
+    </div>
 
-<script src="app.js"></script>
+    <!-- ADMIN PAGE -->
+    <div id="tab-admin" class="container">
+        <h2>🛠 Admin Panel</h2>
+        <div class="card">
+             <h3>Statistika</h3>
+             <p>Bu yerda admin funksiyalari bo'ladi (API orqali ulanadi).</p>
+        </div>
+    </div>
+
+    <!-- TAB BAR -->
+    <div class="tab-bar">
+        <div class="tab-item active" onclick="switchTab('premium')">
+            <span class="tab-icon">⭐️</span> Premium
+        </div>
+        <div class="tab-item" onclick="switchTab('stars')">
+            <span class="tab-icon">🌟</span> Stars
+        </div>
+        <div class="tab-item" onclick="switchTab('earn')">
+            <span class="tab-icon">💸</span> Ishlash
+        </div>
+        <div class="tab-item" onclick="switchTab('top')">
+            <span class="tab-icon">🏆</span> Top
+        </div>
+        <div class="tab-item" onclick="switchTab('profile')">
+            <span class="tab-icon">👤</span> Profil
+        </div>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        let currentUser = null;
+
+        // Init logic
+        async function init() {
+            const user = tg.initDataUnsafe.user;
+            if (!user) return alert("Faqat Telegram ichida oching!");
+
+            const referrerId = tg.initDataUnsafe.start_param ? parseInt(tg.initDataUnsafe.start_param) : null;
+
+            // Login / Register
+            const response = await fetch('/api/auth', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    user_id: user.id,
+                    username: user.username || "User",
+                    referrer_id: referrerId
+                })
+            });
+            
+            currentUser = await response.json();
+            updateProfileUI();
+        }
+
+        function updateProfileUI() {
+            document.getElementById('profile-id').innerText = currentUser.user_id;
+            document.getElementById('profile-balance').innerText = currentUser.balance;
+            document.getElementById('profile-invited').innerText = currentUser.invited_count;
+            
+            if(currentUser.is_admin) {
+                document.getElementById('admin-panel-link').style.display = 'block';
+            }
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.container').forEach(el => el.classList.remove('active-tab'));
+            document.querySelectorAll('.tab-item').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById('tab-' + tabId).classList.add('active-tab');
+            // Active tab styling logic would go here finding the clicked element index
+            
+            if (tabId === 'top') loadTopUsers();
+            if (tabId === 'profile') init(); // Refresh profile stats
+        }
+
+        async function buyItem(type, name, price) {
+            if (currentUser.balance < price) {
+                return tg.showAlert("Balans yetarli emas! Pul ishlash bo'limiga o'ting.");
+            }
+
+            tg.showConfirm(`Siz ${name} ni ${price} so'mga sotib olishni xohlaysizmi?`, async (confirmed) => {
+                if (confirmed) {
+                    const res = await fetch('/api/order', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            user_id: currentUser.user_id,
+                            item_type: type,
+                            item_name: name,
+                            amount: price
+                        })
+                    });
+                    
+                    if (res.ok) {
+                        tg.showAlert("✅ Buyurtma qabul qilindi! Admin tasdiqlashini kuting.");
+                        init(); // Balance update
+                    } else {
+                        tg.showAlert("❌ Xatolik yuz berdi.");
+                    }
+                }
+            });
+        }
+
+        function shareLink() {
+            const link = `https://t.me/YOUR_BOT_USERNAME?start=${currentUser.user_id}`;
+            const text = "Telegram Premium va Starslarni arzon narxda oling!";
+            tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`);
+        }
+
+        async function loadTopUsers() {
+            const list = document.getElementById('top-list');
+            list.innerHTML = '<div class="loader">Yuklanmoqda...</div>';
+            
+            const res = await fetch('/api/top');
+            const users = await res.json();
+            
+            let html = '';
+            users.forEach((u, index) => {
+                html += `<div class="card" style="padding: 10px; display:flex; justify-content:space-between;">
+                    <span>#${index + 1} ${u.username || 'User'}</span>
+                    <b>${u.balance} UZS</b>
+                </div>`;
+            });
+            list.innerHTML = html;
+        }
+
+        // Start
+        init();
+    </script>
 </body>
 </html>
